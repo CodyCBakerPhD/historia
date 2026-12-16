@@ -210,7 +210,7 @@ def _historia_project_create_cli(*, owner: str, title: str, public: bool) -> Non
     required=False,
     help=(
         "Optional custom status value to apply to all items added to the project. "
-        "When omitted, the status is derived from each item's type and state."
+        "When omitted or empty, the status is derived from each item's type and state."
     ),
 )
 @_placeholder_option
@@ -233,6 +233,8 @@ def _historia_project_populate_cli(  # noqa: PLR0913
     auto_accept: bool,
 ) -> None:
     """Add the saved issues and pull requests to a GitHub Project."""
+    # A Docker action always passes its args, so an unset `status` input arrives as `--status ""`.
+    status = status or None
     status_description = f"the specified status '{status}'" if status is not None else "derived status values"
     with _exit_on_api_error():
         _confirm_closing_workflows(
