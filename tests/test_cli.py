@@ -250,9 +250,18 @@ def test_data_update_command_reports_a_malformed_start_date(tmp_path: pathlib.Pa
 
 
 @pytest.mark.ai_generated
+@pytest.mark.parametrize(
+    ("status_arg", "expected_status"),
+    [
+        ("In Progress", "In Progress"),
+        ("", None),
+    ],
+)
 def test_project_populate_command_invokes_add_to_project(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: pathlib.Path,
+    status_arg: str,
+    expected_status: str | None,
 ) -> None:
     called_args: dict[str, pathlib.Path | str | int | bool | None] = {}
 
@@ -284,7 +293,7 @@ def test_project_populate_command_invokes_add_to_project(
             "--url",
             "https://github.com/users/octocat/projects/1",
             "--status",
-            "In Progress",
+            status_arg,
             "--placeholder",
             "90",
             "--members",
@@ -294,7 +303,7 @@ def test_project_populate_command_invokes_add_to_project(
     assert result.exit_code == 0
     assert called_args["directory"] == tmp_path
     assert called_args["project_url"] == "https://github.com/users/octocat/projects/1"
-    assert called_args["status"] == "In Progress"
+    assert called_args["status"] == expected_status
     assert called_args["end_date_placeholder_days"] == 90
     assert called_args["assign_members"] is True
 
