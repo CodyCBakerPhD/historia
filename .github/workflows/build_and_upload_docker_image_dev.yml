@@ -49,7 +49,7 @@ jobs:
     needs: [build-test-push]
     if: ${{ always() && needs.build-test-push.result == 'failure' }}
     steps:
-      - uses: dawidd6/action-send-mail@v22
+      - uses: dawidd6/action-send-mail@v25
         with:
           server_address: smtp.gmail.com
           server_port: 465
